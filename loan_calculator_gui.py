@@ -1,5 +1,39 @@
+import math
 import tkinter as tk
 from tkinter import ttk, messagebox
+
+
+def calculate_loan_payment(capital, annual_rate_percent, years):
+    """
+    Return (monthly payment, total payment, total interest) for a loan that is
+    paid back in equal monthly instalments.
+    Raises ValueError if an input is out of range.
+    """
+    if not math.isfinite(capital) or capital <= 0:
+        raise ValueError("Capital must be greater than 0.")
+    if not math.isfinite(annual_rate_percent) or annual_rate_percent < 0:
+        raise ValueError("The annual rate cannot be negative.")
+    if years <= 0:
+        raise ValueError("The term must be at least 1 year.")
+
+    monthly_rate = annual_rate_percent / 100 / 12
+    num_payments = years * 12
+
+    if monthly_rate == 0:
+        # Without interest the capital is simply split into equal parts.
+        monthly_payment = capital / num_payments
+    else:
+        # (1 + r) ** n - 1, computed so that it stays accurate (and never
+        # becomes 0) even for very small rates.
+        growth_minus_one = math.expm1(num_payments * math.log1p(monthly_rate))
+        growth = growth_minus_one + 1
+        monthly_payment = capital * monthly_rate * growth / growth_minus_one
+    total_payment = monthly_payment * num_payments
+    total_interest = total_payment - capital
+    if not math.isfinite(total_payment):
+        raise OverflowError("result too large")
+    return monthly_payment, total_payment, total_interest
+
 
 class LoanCalculatorGUI:
     def __init__(self, root):
@@ -46,24 +80,25 @@ class LoanCalculatorGUI:
     def calculate_loan(self):
         try:
             Capital = float(self.Capital_entry.get())
-            annual_rate = float(self.rate_entry.get()) / 100
+            annual_rate = float(self.rate_entry.get())
             years = int(self.term_entry.get())
-
-            monthly_rate = annual_rate / 12
-            num_payments = years * 12
-
-            # Monthly payment calculation
-            monthly_payment = Capital * (monthly_rate * (1 + monthly_rate) ** num_payments) / ((1 + monthly_rate) ** num_payments - 1)
-            total_payment = monthly_payment * num_payments
-            total_interest = total_payment - Capital
-
-            # Update display
-            self.monthly_value.config(text=f"{monthly_payment:.2f}")
-            self.total_payment_value.config(text=f"{total_payment:.2f}")
-            self.total_interest_value.config(text=f"{total_interest:.2f}")
-
         except ValueError:
-            messagebox.showerror("Input Error", "Please enter valid numeric values for Capital, rate, and term.")
+            messagebox.showerror("Input Error", "Please enter valid numeric values for Capital, rate, and term (whole years).")
+            return
+
+        try:
+            monthly_payment, total_payment, total_interest = calculate_loan_payment(Capital, annual_rate, years)
+        except ValueError as error:
+            messagebox.showerror("Input Error", str(error))
+            return
+        except OverflowError:
+            messagebox.showerror("Input Error", "The numbers are too large to calculate.")
+            return
+
+        # Update display
+        self.monthly_value.config(text=f"{monthly_payment:.2f}")
+        self.total_payment_value.config(text=f"{total_payment:.2f}")
+        self.total_interest_value.config(text=f"{total_interest:.2f}")
 
 
 def main():
