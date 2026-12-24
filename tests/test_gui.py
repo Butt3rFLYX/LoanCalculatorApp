@@ -57,3 +57,12 @@ def test_shows_error_instead_of_crashing(app, values, message):
     assert len(app.errors) == 1
     assert message in app.errors[0]
     assert app.monthly_value.cget("text") == "0.00"
+
+
+def test_error_clears_the_previous_results(app):
+    # Otherwise the old numbers stand next to inputs they do not belong to.
+    fill(app, "100000", "5", "30")
+    fill(app, "abc", "5", "30")
+    assert len(app.errors) == 1
+    for value in (app.monthly_value, app.total_payment_value, app.total_interest_value):
+        assert value.cget("text") == "0.00"
