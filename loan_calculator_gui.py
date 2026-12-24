@@ -78,6 +78,8 @@ class LoanCalculatorGUI:
         self.total_interest_value.grid(row=6, column=1, pady=5)
 
     def calculate_loan(self):
+        # Remove the old results first, so they never stay visible next to an error.
+        self.show_results(0, 0, 0)
         try:
             Capital = float(self.Capital_entry.get())
             annual_rate = float(self.rate_entry.get())
@@ -95,7 +97,9 @@ class LoanCalculatorGUI:
             messagebox.showerror("Input Error", "The numbers are too large to calculate.")
             return
 
-        # Update display
+        self.show_results(monthly_payment, total_payment, total_interest)
+
+    def show_results(self, monthly_payment, total_payment, total_interest):
         self.monthly_value.config(text=f"{monthly_payment:.2f}")
         self.total_payment_value.config(text=f"{total_payment:.2f}")
         self.total_interest_value.config(text=f"{total_interest:.2f}")
