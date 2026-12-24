@@ -9,9 +9,14 @@ def calculate_loan_payment(capital, annual_rate_percent, years):
     paid back in equal monthly instalments.
     Raises ValueError if an input is out of range.
     """
-    if not math.isfinite(capital) or capital <= 0:
+    # float() also accepts the texts "nan" and "inf", which are not usable amounts.
+    if not math.isfinite(capital):
+        raise ValueError("The capital must be a normal number.")
+    if not math.isfinite(annual_rate_percent):
+        raise ValueError("The annual rate must be a normal number.")
+    if capital <= 0:
         raise ValueError("Capital must be greater than 0.")
-    if not math.isfinite(annual_rate_percent) or annual_rate_percent < 0:
+    if annual_rate_percent < 0:
         raise ValueError("The annual rate cannot be negative.")
     if years <= 0:
         raise ValueError("The term must be at least 1 year.")

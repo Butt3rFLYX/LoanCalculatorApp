@@ -55,3 +55,12 @@ def test_invalid_input_raises_value_error(capital, rate, years):
 def test_huge_numbers_raise_overflow_error():
     with pytest.raises(OverflowError):
         calculate_loan_payment(1000, 1e9, 1000)
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf])
+def test_error_message_names_the_real_problem(value):
+    # float() accepts the texts "nan" and "inf", so they can be typed into the window.
+    with pytest.raises(ValueError, match="capital must be a normal number"):
+        calculate_loan_payment(value, 5, 10)
+    with pytest.raises(ValueError, match="annual rate must be a normal number"):
+        calculate_loan_payment(1000, value, 10)
