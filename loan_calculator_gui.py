@@ -34,7 +34,8 @@ def calculate_loan_payment(capital, annual_rate_percent, years):
         growth = growth_minus_one + 1
         monthly_payment = capital * monthly_rate * growth / growth_minus_one
     total_payment = monthly_payment * num_payments
-    total_interest = total_payment - capital
+    # Rounding can leave a tiny negative rest at (almost) 0 %, which would be shown as "-0.00".
+    total_interest = max(total_payment - capital, 0.0)
     if not math.isfinite(total_payment):
         raise OverflowError("result too large")
     return monthly_payment, total_payment, total_interest

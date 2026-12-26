@@ -64,3 +64,9 @@ def test_error_message_names_the_real_problem(value):
         calculate_loan_payment(value, 5, 10)
     with pytest.raises(ValueError, match="annual rate must be a normal number"):
         calculate_loan_payment(1000, value, 10)
+
+
+@pytest.mark.parametrize("capital, rate, years", [(1000, 0, 29), (7000, 0, 9), (7000, 1e-15, 9)])
+def test_interest_is_never_shown_as_minus_zero(capital, rate, years):
+    _, _, interest = calculate_loan_payment(capital, rate, years)
+    assert f"{interest:.2f}" == "0.00"
