@@ -45,8 +45,10 @@ def test_zero_rate_shows_results(app):
 @pytest.mark.parametrize(
     "values, message",
     [
-        (("abc", "5", "30"), "valid numeric values"),
-        (("1000", "5", "2.5"), "whole years"),
+        (("abc", "5", "30"), "capital must be a number"),
+        (("1000", "", "30"), "annual rate must be a number"),
+        (("1000", "3,5", "30"), "annual rate must be a number"),
+        (("1000", "5", "2.5"), "whole number of years"),
         (("1000", "5", "0"), "at least 1 year"),
         (("-5", "5", "10"), "greater than 0"),
         (("1000", "1e9", "1000"), "too large"),
@@ -66,3 +68,16 @@ def test_error_clears_the_previous_results(app):
     assert len(app.errors) == 1
     for value in (app.monthly_value, app.total_payment_value, app.total_interest_value):
         assert value.cget("text") == "0.00"
+
+
+@pytest.mark.parametrize("key", ["<Return>", "<KP_Enter>"])
+def test_enter_key_starts_the_calculation(app, key):
+    app.Capital_entry.insert(0, "12000")
+    app.rate_entry.insert(0, "0")
+    app.term_entry.insert(0, "1")
+    # Only a visible window with the keyboard focus receives keys.
+    app.root.deiconify()
+    app.term_entry.focus_force()
+    app.root.update()
+    app.term_entry.event_generate(key)
+    assert app.monthly_value.cget("text") == "1000.00"
