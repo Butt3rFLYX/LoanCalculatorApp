@@ -66,6 +66,9 @@ class LoanCalculatorGUI:
         # Create calculate button
         self.calculate_button = ttk.Button(root, text="Calculate", command=self.calculate_loan)
         self.calculate_button.grid(row=3, columnspan=2, pady=10)
+        # The Enter key does the same as the button (KP_Enter is the one on the number pad)
+        root.bind("<Return>", lambda event: self.calculate_loan())
+        root.bind("<KP_Enter>", lambda event: self.calculate_loan())
 
         # Create results display
         self.monthly_label = ttk.Label(root, text="Monthly Payment:")

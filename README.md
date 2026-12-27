@@ -8,6 +8,7 @@ A loan calculator with a graphical interface built with Python Tkinter. Enter th
 
 * Monthly payment, total payment and total interest
 * Works with an interest rate of 0 %
+* Start the calculation with the button or the Enter key
 * Clear error messages for invalid input (empty fields, negative values, a term that is not a whole number of years)
 
 ## Usage
