@@ -87,14 +87,9 @@ class LoanCalculatorGUI:
         # Remove the old results first, so they never stay visible next to an error.
         self.show_results(0, 0, 0)
         try:
-            Capital = float(self.Capital_entry.get())
-            annual_rate = float(self.rate_entry.get())
-            years = int(self.term_entry.get())
-        except ValueError:
-            messagebox.showerror("Input Error", "Please enter valid numeric values for Capital, rate, and term (whole years).")
-            return
-
-        try:
+            Capital = self.read_number(self.Capital_entry, float, "The capital must be a number, for example 2500.50.")
+            annual_rate = self.read_number(self.rate_entry, float, "The annual rate must be a number, for example 3.5.")
+            years = self.read_number(self.term_entry, int, "The term must be a whole number of years, for example 10.")
             monthly_payment, total_payment, total_interest = calculate_loan_payment(Capital, annual_rate, years)
         except ValueError as error:
             messagebox.showerror("Input Error", str(error))
@@ -104,6 +99,13 @@ class LoanCalculatorGUI:
             return
 
         self.show_results(monthly_payment, total_payment, total_interest)
+
+    def read_number(self, entry, number_type, error_message):
+        """Read a number from an input field. Raises ValueError with the given message if it is not one."""
+        try:
+            return number_type(entry.get())
+        except ValueError:
+            raise ValueError(error_message) from None
 
     def show_results(self, monthly_payment, total_payment, total_interest):
         self.monthly_value.config(text=f"{monthly_payment:.2f}")

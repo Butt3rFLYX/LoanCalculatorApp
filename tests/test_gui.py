@@ -45,8 +45,10 @@ def test_zero_rate_shows_results(app):
 @pytest.mark.parametrize(
     "values, message",
     [
-        (("abc", "5", "30"), "valid numeric values"),
-        (("1000", "5", "2.5"), "whole years"),
+        (("abc", "5", "30"), "capital must be a number"),
+        (("1000", "", "30"), "annual rate must be a number"),
+        (("1000", "3,5", "30"), "annual rate must be a number"),
+        (("1000", "5", "2.5"), "whole number of years"),
         (("1000", "5", "0"), "at least 1 year"),
         (("-5", "5", "10"), "greater than 0"),
         (("1000", "1e9", "1000"), "too large"),
